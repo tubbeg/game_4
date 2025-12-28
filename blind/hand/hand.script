@@ -42,18 +42,24 @@ function on_message(self, message_id, message, sender)
 		local deck_msg = {max=self.max, hand_size=table_size(self.cards)}
 		msg.post("deck", "get_random_cards", deck_msg)
 	end
+	if message_id == hash("give_card") then
+		table.insert(self.cards, message.card)
+		--local url = msg.url(nil, "", nil)
+		local pos = vmath.vector3(math.random(100, 600), math.random(300, 500),0)
+		go.animate(message.card, "position", go.PLAYBACK_ONCE_FORWARD, pos, go.EASING_LINEAR, 0.3, 0)
+	end
 end
 
+
 function on_input(self, action_id, action)
-	-- Add input-handling code here. The game object this script is attached to
-	-- must have acquired input focus:
-	--
-	--    msg.post(".", "acquire_input_focus")
-	--
-	-- All mapped input bindings will be received. Mouse and touch input will
-	-- be received regardless of where on the screen it happened.
-	-- Learn more: https://defold.com/manuals/input/
-	-- Remove this function if not needed
+	for _, card in pairs(self.cards) do
+		msg.post(card, "action_movement", {action=action})
+		if action_id == hash("touch") and action.pressed then
+			msg.post(card, "touch_press", {action=action})
+		elseif action_id == hash("touch") and action.released then
+			msg.post(card, "touch_release", {action=action})
+		end
+	end
 end
 
 function on_reload(self)

@@ -6,6 +6,10 @@ instances {
 instances {
   id: "deck"
   prototype: "/blind/deck/deck.go"
+  position {
+    x: 557.0
+    y: 50.0
+  }
 }
 scale_along_z: 0
 embedded_instances {

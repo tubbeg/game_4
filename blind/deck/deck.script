@@ -1,20 +1,28 @@
 
+local function table_size(t)
+	local i = 0
+	for _,_ in pairs(t) do
+		i = i + 1
+	end
+	return i
+end
+
 local function init_std_52_deck()
 	local deck = {}
-	local suit = "spades"
-	for i=1,52 do
-		if i > 14 then suit = "clubs" end
-		if i > 28 then suit = "hearts" end
-		if i > 32 then suit = "diamonds" end
-		local id = factory.create("#factory")
-		msg.post(id,"set_card", {rank=i + 1, suit=suit})
-		table.insert(deck, id)
+	local suits = {"spades","hearts","clubs","diamonds"}
+	for j=1,4 do
+		local s = suits[j]
+		for i=2,14 do
+			local id = factory.create("#factory")
+			msg.post(id,"set_card", {rank=i, suit=s})
+			table.insert(deck, id)
+		end
 	end
 	return deck
 end
 
 function init(self)
-	self.default_deck = init_std_52_deck()
+	self.deck = init_std_52_deck()
 end
 
 function final(self)
@@ -40,7 +48,12 @@ end
 
 function on_message(self, message_id, message, sender)
 	if message_id == hash("get_random_cards") then
-		
+		local do_for = message.max - message.hand_size
+		for i=1,do_for do
+			local index = math.random(1, table_size(self.deck))
+			local card = table.remove(self.deck, index)
+			msg.post("hand", "give_card", {card=card})
+		end
 	end
 end
 

@@ -1,6 +1,7 @@
 function init(self)
 	self.rank = nil
 	self.suit = nil
+	self.drag = false
 end
 
 function final(self)
@@ -24,14 +25,15 @@ function fixed_update(self, dt)
 	-- Remove this function if not needed
 end
 
-function on_message(self, message_id, message, sender)
-	-- Add message-handling code here
-	-- Learn more: https://defold.com/manuals/message-passing/
-	-- Remove this function if not needed
-	if message_id == hash("set_card") then
-		self.rank = message.rank
-		self.suit = message.suit
-	end
+local function set_sprite(rank,suit)
+	local r = tostring(rank)
+	--if rank == 11 then r = "J" end
+	--if rank == 12 then r = "Q" end
+	--if rank == 13 then r = "K" end
+	--if rank == 14 then r = "A" end
+	local s = suit .. "_" .. r
+	print(s)
+	sprite.play_flipbook("#sprite", s)
 end
 
 local function is_drag(action)
@@ -39,21 +41,34 @@ local function is_drag(action)
 	local height = width
 	local pos = go.get_position(".")
 	return
-		action.x < pos.x + width and action.x > pos.x - width and
-		action.y < pos.y + height and action.y > pos.y - height
+	action.x < pos.x + width and action.x > pos.x - width and
+	action.y < pos.y + height and action.y > pos.y - height
 end
 
-function on_input(self, action_id, action)
-	if self.drag then
-		local pos = vmath.vector3(action.x, action.y,0)
+function on_message(self, message_id, message, sender)
+	-- Add message-handling code here
+	-- Learn more: https://defold.com/manuals/message-passing/
+	-- Remove this function if not needed
+	if message_id == hash("set_card") then
+		self.rank = message.rank
+		self.suit = message.suit
+		set_sprite(self.rank,self.suit)
+	end
+	if message_id == hash("action_movement") and self.drag then
+		local pos = vmath.vector3(message.action.x, message.action.y,0)
 		go.animate(".", "position", go.PLAYBACK_ONCE_FORWARD, pos, go.EASING_LINEAR, 0.3, 0)
 	end
-	if action_id == hash("touch") and action.pressed and is_drag(action) then
-		self.drag = true
+	if message_id == hash("touch_press") then
+		print("got press")
+		if is_drag(message.action) then self.drag = true end
 	end
-	if action_id == hash("touch") and action.released and self.drag then
+	if message_id == hash("touch_release") and self.drag then
 		self.drag = false
 	end
+end
+
+
+function on_input(self, action_id, action)
 end
 
 function on_reload(self)
