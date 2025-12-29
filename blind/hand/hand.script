@@ -57,15 +57,22 @@ function on_message(self, message_id, message, sender)
 	-- NOTE TO SELF
 	-- DO NOTE USE "set_light" or "set_parent" AS message_id
 	-- THEY ARE RESERVED!!
-	if message_id == hash("draw") and is_missing_cards(self.cards,self.max) then
+	if message_id == hash("draw_all_cards") and is_missing_cards(self.cards,self.max) then
 		local deck_msg = {max=self.max, hand_size=table_size(self.cards)}
 		msg.post("deck", "get_random_cards", deck_msg)
 	end
+	if message_id == hash("draw_one_card") then
+		msg.post("deck", "get_one_random_card")
+	end
 	if message_id == hash("give_card") then
-		table.insert(self.cards, message.card)
-		--local url = msg.url(nil, "", nil)
-		local pos = vmath.vector3(math.random(100, 600), math.random(300, 500),0)
-		go.animate(message.card, "position", go.PLAYBACK_ONCE_FORWARD, pos, go.EASING_LINEAR, 0.3, 0)
+		if not message.card then
+			print("ERROR! DECK IS EMPTY!")
+		else
+			table.insert(self.cards, message.card)
+			--local url = msg.url(nil, "", nil)
+			local pos = vmath.vector3(math.random(100, 600), math.random(300, 500),0)
+			go.animate(message.card, "position", go.PLAYBACK_ONCE_FORWARD, pos, go.EASING_LINEAR, 0.3, 0)
+		end
 	end
 	if message_id == hash("play_selected") then
 		broadcast_message(self.cards, function(card) msg.post(card, "play", {}) end)
@@ -79,16 +86,15 @@ function on_message(self, message_id, message, sender)
 		broadcast_message(self.cards, function(card) msg.post(card, "discard") end)
 	end
 	if message_id == hash("remove_card") then
-		local n = 0
+		local new_list = {}
 		for _,c in pairs(self.cards) do
 			if c == message.card then
-				print(c)
-				print(message.card)
 				print("removing card from hand: ", c)
-				table.remove(self.cards, n)
+			else
+				table.insert(new_list, c)
 			end
-			n = n + 1
 		end
+		self.cards = new_list
 	end
 end
 

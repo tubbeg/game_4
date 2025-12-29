@@ -29,6 +29,7 @@ function on_message(self, message_id, message, sender)
 		local pos = go.get_position()
 		pos.z = -1
 		go.animate(message.card, "position", go.PLAYBACK_ONCE_FORWARD, pos, go.EASING_LINEAR, 0.3, 0)
+		msg.post("hand", "draw_one_card")
 	end
 end
 

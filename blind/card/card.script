@@ -60,6 +60,7 @@ function on_message(self, message_id, message, sender)
 		go.animate(".", "position", go.PLAYBACK_ONCE_FORWARD, pos, go.EASING_LINEAR, 0.3, 0)
 	end
 	if message_id == hash("touch_press") and overlap_sprite(message.action) then
+		print("touch press")
 		msg.post(self.hand_id, "request_drag")
 	end
 	if message_id == hash("set_drag") then self.drag = true end
