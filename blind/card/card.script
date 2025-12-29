@@ -2,6 +2,7 @@ function init(self)
 	self.rank = nil
 	self.suit = nil
 	self.drag = false
+	self.selected = false
 end
 
 function final(self)
@@ -36,13 +37,13 @@ local function set_sprite(rank,suit)
 	sprite.play_flipbook("#sprite", s)
 end
 
-local function is_drag(action)
+local function overlap_sprite(action)
 	local width = 30
 	local height = width
 	local pos = go.get_position(".")
 	return
-	action.x < pos.x + width and action.x > pos.x - width and
-	action.y < pos.y + height and action.y > pos.y - height
+	pos.x < action.x + width and pos.x > action.x - width and
+	pos.y < action.y + width and pos.y > action.y - width
 end
 
 function on_message(self, message_id, message, sender)
@@ -54,16 +55,35 @@ function on_message(self, message_id, message, sender)
 		self.suit = message.suit
 		set_sprite(self.rank,self.suit)
 	end
-	if message_id == hash("action_movement") and self.drag then
-		local pos = vmath.vector3(message.action.x, message.action.y,0)
+	if message_id == hash("move") and self.drag then
+		local pos = vmath.vector3(message.action.x, message.action.y,1)
 		go.animate(".", "position", go.PLAYBACK_ONCE_FORWARD, pos, go.EASING_LINEAR, 0.3, 0)
 	end
-	if message_id == hash("touch_press") then
-		print("got press")
-		if is_drag(message.action) then self.drag = true end
+	if message_id == hash("touch_press") and overlap_sprite(message.action) then
+		msg.post(self.hand_id, "request_drag")
 	end
+	if message_id == hash("set_drag") then self.drag = true end
 	if message_id == hash("touch_release") and self.drag then
 		self.drag = false
+		msg.post(self.hand_id, "release_drag")
+		local pos = go.get_position()
+		pos.z = 0
+		go.animate(".", "position", go.PLAYBACK_ONCE_FORWARD, pos, go.EASING_LINEAR, 0.3, 0)
+	end
+	if message_id == hash("sel_press") then
+		if overlap_sprite(message.action) then
+			print("selected", self.rank, self.suit)
+			self.selected = true
+		end
+	end
+	if message_id == hash("play") and self.selected then
+		print("playing", self.rank, self.suit)
+		msg.post(self.score_id, "play_card", {rank=self.rank,suit=self.suit})
+	end
+	if message_id == hash("set_ids") then
+		self.deck_id = message.deck
+		self.hand_id = message.hand
+		self.score_id = message.score
 	end
 end
 

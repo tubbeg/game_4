@@ -11,12 +11,28 @@ instances {
     y: 50.0
   }
 }
+instances {
+  id: "discard"
+  prototype: "/blind/discard/discard.go"
+}
+instances {
+  id: "score"
+  prototype: "/blind/score/score.go"
+}
 scale_along_z: 0
 embedded_instances {
   id: "blind_main"
   data: "components {\n"
   "  id: \"blind\"\n"
   "  component: \"/blind/blind.script\"\n"
+  "}\n"
+  ""
+}
+embedded_instances {
+  id: "play"
+  data: "components {\n"
+  "  id: \"play\"\n"
+  "  component: \"/blind/play/play.gui\"\n"
   "}\n"
   ""
 }

@@ -21,8 +21,23 @@ local function init_std_52_deck()
 	return deck
 end
 
+
+
+local function set_parent(cards)
+	for _, card in pairs(cards) do
+		local id_msg =
+		{
+			deck=go.get_id(),
+			hand=go.get_id("hand"),
+			score=go.get_id("score"),
+		}
+		msg.post(card, "set_ids", id_msg)
+	end
+end
+
 function init(self)
 	self.deck = init_std_52_deck()
+	set_parent(self.deck)
 end
 
 function final(self)
