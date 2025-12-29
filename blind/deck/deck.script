@@ -28,6 +28,7 @@ local function set_parent(cards)
 		local id_msg =
 		{
 			deck=go.get_id(),
+			discard=go.get_id("discard"),
 			hand=go.get_id("hand"),
 			score=go.get_id("score"),
 		}

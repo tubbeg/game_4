@@ -72,8 +72,13 @@ function on_message(self, message_id, message, sender)
 	end
 	if message_id == hash("sel_press") then
 		if overlap_sprite(message.action) then
-			print("selected", self.rank, self.suit)
-			self.selected = true
+			self.selected = not self.selected
+			if self.selected then
+				print("selected", self.rank, self.suit)
+				msg.post(self.score_id, "inc_sel_nr")
+			else 
+				msg.post(self.score_id, "dec_sel_nr")
+			end
 		end
 	end
 	if message_id == hash("play") and self.selected then
@@ -84,6 +89,12 @@ function on_message(self, message_id, message, sender)
 		self.deck_id = message.deck
 		self.hand_id = message.hand
 		self.score_id = message.score
+		self.discard_id = message.discard
+	end
+	if message_id == hash("discard") and self.selected then
+		self.selected = false
+		msg.post(self.discard_id, "discard_card", {card=go.get_id()})
+		msg.post(self.hand_id, "remove_card", {card=go.get_id()})
 	end
 end
 

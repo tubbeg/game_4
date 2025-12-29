@@ -16,8 +16,4 @@ embedded_components {
   "  texture: \"/blind/discard/discard.atlas\"\n"
   "}\n"
   ""
-  position {
-    x: 580.0
-    y: 147.0
-  }
 }

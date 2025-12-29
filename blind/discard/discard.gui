@@ -5,8 +5,8 @@ fonts {
 }
 nodes {
   position {
-    x: 375.0
-    y: 67.0
+    x: 395.0
+    y: 93.0
   }
   scale {
     x: 0.781656

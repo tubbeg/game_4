@@ -44,6 +44,15 @@ local function broadcast_message(cards,fn)
 	end
 end
 
+local function find_card_index(card,cards)
+	local n = 0
+	for _,c in cards do
+		if c == card then return n end
+		n = n + 1
+	end 
+	return nil
+end
+
 function on_message(self, message_id, message, sender)
 	-- NOTE TO SELF
 	-- DO NOTE USE "set_light" or "set_parent" AS message_id
@@ -66,6 +75,21 @@ function on_message(self, message_id, message, sender)
 		self.drag_is_busy = true
 	end
 	if message_id == hash("release_drag") then self.drag_is_busy = false end
+	if message_id == hash("discard_selected") then
+		broadcast_message(self.cards, function(card) msg.post(card, "discard") end)
+	end
+	if message_id == hash("remove_card") then
+		local n = 0
+		for _,c in pairs(self.cards) do
+			if c == message.card then
+				print(c)
+				print(message.card)
+				print("removing card from hand: ", c)
+				table.remove(self.cards, n)
+			end
+			n = n + 1
+		end
+	end
 end
 
 
